@@ -87,12 +87,14 @@ services:
   profilarr:
     image: santiagosayshey/profilarr:v1.1.5
     container_name: profilarr
-    user: "${PUID:?set PUID, see .env.example}:${PGID:?set PGID, see .env.example}"
     ports:
       - "${PROFILARR_PORT:-6868}:6868"
     volumes:
       - "${APPDATA_ROOT:?set APPDATA_ROOT, see .env.example}/arr_stack/profilarr/config:/config"
+    # no user: the entrypoint needs root, then drops to PUID:PGID itself
     environment:
+      - "PUID=${PUID:?set PUID, see .env.example}"
+      - "PGID=${PGID:?set PGID, see .env.example}"
       - "TZ=${TZ:-Etc/UTC}"
     restart: unless-stopped
   umlautadaptarr:
