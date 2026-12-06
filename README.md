@@ -8,7 +8,8 @@ consisting of various containers.
 * `services/`: All service related files such as compose and initialization script.
 * `scripts/`: Maintenance scripts and the systemd units that schedule them.
 * `.github/dependabot.yml`: Proposes a pull request when a newer image version is
-  published. A new service directory has to be added to its list.
+  published. A new service directory has to be added to its list, and to the
+  `includes` in `Taskfile.yml`.
 
 ## Services
 
@@ -37,14 +38,14 @@ Task, but since a lot of the files are using environment variables it is necessa
    a line only to change it. A missing required value stops `docker compose`
    with a message naming it, instead of mounting an empty path.
 
-3. **Initialize each service once:** `task service:init SERVICE="SERVICE_NAME"`.
+3. **Initialize each service once:** `task SERVICE:init`, e.g. `task sabnzbd:init`.
    It creates the directories and makes sure they belong to `PUID:PGID`,
    asking for `sudo` only when the ownership is actually wrong. Run it again
-   only after moving or restoring a service's directories; `service:start`
+   only after moving or restoring a service's directories; `SERVICE:start`
    does not repeat it, since checking a large tree like Plex's metadata on
    every start is slow.
 
-4. **Start:** `task service:start SERVICE="SERVICE_NAME"`.
+4. **Start:** `task SERVICE:start`. `task --list` shows every task.
 
 Without Task, export the variables first (`set -a; source .env.local; set +a`),
 then run `./init.sh` once and `docker compose up -d` in the service's

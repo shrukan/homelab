@@ -1,0 +1,37 @@
+# yaml-language-server: $schema=https://taskfile.dev/schema.json
+
+# The tasks every service has. The root Taskfile includes this file once per
+# service and sets SERVICE to the name of its directory.
+
+version: "3"
+
+tasks:
+  init:
+    desc: "Create {{.SERVICE}}'s directories and fix their ownership (once, and after moving them)"
+    dir: "{{.ROOT_DIR}}/services/{{.SERVICE}}"
+    cmds:
+      - "[ ! -f init.sh ] || ./init.sh"
+
+  start:
+    desc: "Start {{.SERVICE}} (run {{.SERVICE}}:init once before the first start)"
+    dir: "{{.ROOT_DIR}}/services/{{.SERVICE}}"
+    cmds:
+      - docker compose up -d {{.CLI_ARGS}}
+
+  down:
+    desc: "Stop {{.SERVICE}}"
+    dir: "{{.ROOT_DIR}}/services/{{.SERVICE}}"
+    cmds:
+      - docker compose down {{.CLI_ARGS}}
+
+  pull:
+    desc: "Pull the images of {{.SERVICE}}"
+    dir: "{{.ROOT_DIR}}/services/{{.SERVICE}}"
+    cmds:
+      - docker compose pull {{.CLI_ARGS}}
+
+  update:
+    desc: "Pull the images of {{.SERVICE}} and restart it with them"
+    cmds:
+      - task: pull
+      - task: start

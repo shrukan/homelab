@@ -7,7 +7,7 @@
 #
 # chown needs root, but only when something is actually wrong. Checking first
 # means a re-run against an already correct tree needs no privileges, and the
-# usual `task service:start` never asks for a password.
+# usual `task SERVICE:start` never asks for a password.
 ensure_owner() {
 	: "${PUID:?not set, see .env.example}"
 	: "${PGID:?not set, see .env.example}"
