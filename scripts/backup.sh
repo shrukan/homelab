@@ -1,18 +1,14 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-# Backs up only what would have to be put back by hand: the files that were
-# collected manually, such as the books and audiobooks, and the state each
-# application built up over time, such as its settings, indexers, quality
-# profiles, watch history and requests.
+# Backs up what would have to be put back by hand: the state each application
+# built up under APPDATA_ROOT, .env.local, and whatever BACKUP_EXTRA_PATHS adds.
+# Anything a service fetches or generates by itself is excluded, see
+# backup-excludes.txt.
 #
-# Anything a service fetches or generates by itself is left out, however long
-# it takes to come back. That covers films and TV, artwork, thumbnails,
-# transcoder scratch and logs.
-#
-# Containers are stopped for the duration of the snapshot. The arr apps,
-# Plex and Tautulli all keep their state in SQLite, and copying those files
-# while they are being written can produce a snapshot that restores corrupt.
+# Containers using APPDATA_ROOT are stopped during the snapshot. Most keep their
+# state in SQLite, and copying those files while they are being written can
+# produce a snapshot that restores corrupt.
 
 REPO_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 EXCLUDE_FILE="${REPO_ROOT}/scripts/backup-excludes.txt"
@@ -27,11 +23,12 @@ usage() {
 		Usage: ${0##*/} [command]
 
 		Commands:
-		  backup     Stop services, snapshot, restart, prune old snapshots (default)
+		  backup     Stop containers, snapshot, restart, prune old snapshots (default)
 		  init       Create the restic repository (run once)
 		  check      Verify repository integrity
 		  snapshots  List existing snapshots
 		  restore    Restore a snapshot: restore <snapshot-id> <target-dir>
+		  install    Schedule the backup nightly with systemd (asks for sudo)
 	EOF
 }
 
@@ -47,64 +44,73 @@ require_env() {
 	}
 }
 
-# Every directory under services/ that holds a compose file. Passing
-# --project-directory keeps the compose project name identical to the one
-# Task creates, so we stop and start the containers Task started.
-service_dirs() {
-	find "${REPO_ROOT}/services" -mindepth 2 -maxdepth 2 -name compose.yml -printf '%h\n' | sort
-}
-
-compose() {
-	local dir="$1"
-	shift
-	docker compose --project-directory "${dir}" -f "${dir}/compose.yml" "$@"
+# Every running container that mounts something under APPDATA_ROOT, including
+# those not managed by this repository.
+appdata_containers() {
+	local ids
+	ids="$(docker ps -q)"
+	[ -n "${ids}" ] || return 0
+	# shellcheck disable=SC2086 # one argument per id
+	docker inspect --format '{{range .Mounts}}{{$.Name}}{{"\t"}}{{.Source}}{{"\n"}}{{end}}' ${ids} |
+		ROOT="${APPDATA_ROOT%/}/" awk -F '\t' 'index($2 "/", ENVIRON["ROOT"]) == 1 { sub("^/", "", $1); print $1 }' |
+		sort -u
 }
 
 STOPPED=()
 
 # Runs on any exit, including failure, so a broken backup never leaves the
 # lab switched off.
-restart_services() {
-	local dir
-	for dir in ${STOPPED[@]+"${STOPPED[@]}"}; do
-		echo "Starting ${dir##*/}..."
-		compose "${dir}" start >/dev/null || echo "WARNING: could not restart ${dir##*/}" >&2
+restart_containers() {
+	local name
+	for name in ${STOPPED[@]+"${STOPPED[@]}"}; do
+		echo "Starting ${name}..."
+		docker start "${name}" >/dev/null || echo "WARNING: could not start ${name}" >&2
 	done
-}
-
-collect_paths() {
-	local paths=("${APPDATA_ROOT:?not set}")
-	local lib
-
-	# Holds every API key and the Plex claim token, and is gitignored, so
-	# this is usually the only copy in existence.
-	[ -f "${REPO_ROOT}/.env.local" ] && paths+=("${REPO_ROOT}/.env.local")
-
-	for lib in Books Audiobooks Comics; do
-		[ -d "${MEDIA_ROOT:?not set}/Library/${lib}" ] && paths+=("${MEDIA_ROOT}/Library/${lib}")
-	done
-
-	printf '%s\n' "${paths[@]}"
+	STOPPED=()
 }
 
 do_backup() {
-	local dir
-	mapfile -t paths < <(collect_paths)
+	local names name path
+	local paths=("${APPDATA_ROOT:?not set, see .env.example}")
+	local extra=()
 
-	trap restart_services EXIT
-	for dir in $(service_dirs); do
-		echo "Stopping ${dir##*/}..."
-		compose "${dir}" stop >/dev/null
-		STOPPED+=("${dir}")
+	# Two runs at once would restart containers under each other.
+	exec 9<"${BASH_SOURCE[0]}"
+	flock -n 9 || {
+		echo "Error: a backup is already running" >&2
+		exit 1
+	}
+
+	# Gitignored, so this is usually the only copy in existence.
+	[ ! -f "${REPO_ROOT}/.env.local" ] || paths+=("${REPO_ROOT}/.env.local")
+	IFS=: read -ra extra <<<"${BACKUP_EXTRA_PATHS:-}"
+	paths+=(${extra[@]+"${extra[@]}"})
+
+	# Find out what cannot work before stopping anything.
+	for path in "${paths[@]}"; do
+		[ -e "${path}" ] || {
+			echo "Error: ${path} does not exist" >&2
+			exit 1
+		}
+	done
+	restic cat config >/dev/null
+	restic unlock # only locks left behind by a crashed run
+	names="$(appdata_containers)"
+
+	trap restart_containers EXIT
+	trap 'exit 130' INT
+	trap 'exit 143' TERM
+	for name in ${names}; do
+		echo "Stopping ${name}..."
+		STOPPED+=("${name}")
+		docker stop -t 60 "${name}" >/dev/null
 	done
 
 	echo "Backing up..."
 	restic backup --tag "${TAG}" --exclude-file "${EXCLUDE_FILE}" "${paths[@]}"
 
 	# Containers are back up before pruning, which needs no consistency.
-	restart_services
-	STOPPED=()
-	trap - EXIT
+	restart_containers
 
 	echo "Pruning old snapshots..."
 	restic forget --tag "${TAG}" \
@@ -114,6 +120,19 @@ do_backup() {
 		--prune
 
 	echo "Done."
+}
+
+# Runs as the calling user, who needs access to docker and APPDATA_ROOT.
+do_install() {
+	local unit
+	for unit in homelab-backup.service homelab-backup.timer; do
+		sed -e "s|@REPO_ROOT@|${REPO_ROOT}|g" -e "s|@USER@|$(id -un)|g" \
+			"${REPO_ROOT}/scripts/systemd/${unit}" |
+			sudo tee "/etc/systemd/system/${unit}" >/dev/null
+	done
+	sudo systemctl daemon-reload
+	sudo systemctl enable --now homelab-backup.timer
+	systemctl list-timers --no-pager homelab-backup.timer
 }
 
 main() {
@@ -142,6 +161,10 @@ main() {
 				exit 1
 			}
 			restic restore "$2" --target "$3"
+			;;
+		install)
+			require_env
+			do_install
 			;;
 		-h | --help | help)
 			usage

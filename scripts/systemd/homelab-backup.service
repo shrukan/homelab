@@ -1,24 +1,18 @@
+# Template: `task backup:install` fills in the placeholders and installs it.
 [Unit]
-Description=Homelab configuration backup
+Description=Homelab backup
 Documentation=https://github.com/shrukan/homelab
 Requires=docker.service
-After=docker.service
+Wants=network-online.target
+After=docker.service network-online.target remote-fs.target
 
 [Service]
 Type=oneshot
-# Adjust both paths to wherever the repository is checked out on this host.
-WorkingDirectory=/opt/homelab
-EnvironmentFile=/opt/homelab/.env.local
-ExecStart=/opt/homelab/scripts/backup.sh backup
+User=@USER@
+WorkingDirectory=@REPO_ROOT@
+EnvironmentFile=@REPO_ROOT@/.env.local
+ExecStart=@REPO_ROOT@/scripts/backup.sh backup
 
-# Runs as root: it stops and starts containers, and reads appdata owned by
-# PUID/PGID.
-User=root
-
-# The snapshot is long and I/O heavy, so keep it out of the way of anything
-# still serving requests.
+# The snapshot is I/O heavy, so keep it out of the way.
 Nice=10
 IOSchedulingClass=idle
-
-[Install]
-WantedBy=multi-user.target

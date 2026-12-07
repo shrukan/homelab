@@ -26,12 +26,16 @@ includes:
 
 tasks:
   backup:
-    desc: Back up configuration data and the book libraries
+    desc: Back up the application data now (stops the containers meanwhile)
     cmd: ./scripts/backup.sh backup
 
   backup:init:
     desc: Create the restic repository (run once)
     cmd: ./scripts/backup.sh init
+
+  backup:install:
+    desc: Schedule the backup nightly with systemd (asks for sudo)
+    cmd: ./scripts/backup.sh install
 
   backup:check:
     desc: Verify the integrity of the backup repository

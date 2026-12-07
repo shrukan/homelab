@@ -1,5 +1,5 @@
 [Unit]
-Description=Run the homelab configuration backup nightly
+Description=Run the homelab backup nightly
 Documentation=https://github.com/shrukan/homelab
 
 [Timer]

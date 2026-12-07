@@ -19,6 +19,12 @@
 **/Plex Media Server/Media
 **/Plex Media Server/Metadata
 
+# Audiobookshelf cache, rebuilt on demand and easily larger than all the rest
+**/audiobookshelf/metadata/cache
+
+# Audiobookshelf transcoder scratch, only there while someone listens
+**/audiobookshelf/metadata/streams
+
 # Posters and fanart the arr apps re-download on demand
 **/MediaCover
 
@@ -29,3 +35,7 @@
 
 # Sabnzbd admin scratch
 **/sabnzbd/config/admin/*.tmp
+
+# Not in use, and not part of this repository
+**/komga
+**/komf

@@ -53,32 +53,29 @@ directory under `services/`.
 
 ## Backups
 
-The rule is simple: back up only what would have to be put back by hand.
+The backup covers what would have to be put back by hand: the state each
+application built up under `APPDATA_ROOT` (settings, indexers, quality profiles,
+watch history, requests) and `.env.local`, which is gitignored and therefore
+usually exists nowhere else. Anything a service fetches or rebuilds by itself,
+such as artwork, caches and logs, is left out; see `scripts/backup-excludes.txt`.
 
-That means the files collected manually, the `Books`, `Audiobooks` and `Comics`
-libraries, and the state each application built up over time under
-`APPDATA_ROOT`: its settings, indexers, quality profiles, watch history and
-requests. The `.env.local` file is included too, since it is gitignored and
-therefore usually exists nowhere else.
-
-Everything a service fetches or generates by itself is left out, however long
-it takes to come back. Films and TV shows can be downloaded again, and artwork,
-thumbnails, transcoder scratch and logs are all rebuilt on demand.
+Media is not included. Add libraries that cannot be downloaded again with
+`BACKUP_EXTRA_PATHS`. A copy on the device already holding them protects
+against deletion, but not against losing that device.
 
 [restic](https://restic.net/) does the work, so snapshots are encrypted and
-deduplicated. The destination is just the `RESTIC_REPOSITORY` URL, which can be
-a local disk, SFTP, object storage or an rclone remote.
+deduplicated. `RESTIC_REPOSITORY` can be a local disk, a NAS mount, SFTP, object
+storage or an rclone remote.
 
-The arr apps, Plex and Tautulli all keep their state in SQLite. Copying those
-files while they are being written can produce a snapshot that restores
-corrupt, so the backup stops every container, takes the snapshot, and starts
-them again. Expect a couple of minutes of downtime. Containers are restarted
-even if the backup fails.
+Most applications keep their state in SQLite, and copying a database while it is
+being written can produce a snapshot that restores corrupt. The backup therefore
+stops every container using `APPDATA_ROOT`, also those not managed here, and
+starts them again afterwards, even if the backup fails.
 
 1. **Set up:**
    * Install restic.
    * Write a strong password to a file outside the repository and `chmod 600`
-     it. Losing that file means losing the backup, it cannot be recovered.
+     it. Keep a copy elsewhere: without it, the backup cannot be opened.
    * Set `RESTIC_REPOSITORY` and `RESTIC_PASSWORD_FILE` in `.env.local`.
    * Create the repository once: `task backup:init`.
 
@@ -90,11 +87,8 @@ even if the backup fails.
    task backup:check       # verify repository integrity
    ```
 
-3. **Schedule it:** copy `scripts/systemd/homelab-backup.{service,timer}` to
-   `/etc/systemd/system/`, correct the paths inside the unit to match where
-   this repository is checked out, then
-   `sudo systemctl enable --now homelab-backup.timer`. It runs nightly at
-   04:00.
+3. **Schedule it:** `task backup:install` runs it nightly at 04:00 as the current
+   user. `systemctl status homelab-backup.service` shows how the last run went.
 
 Restore a snapshot into a scratch directory with
 `task backup:restore -- latest /tmp/restore`. Do this once before you need it,
