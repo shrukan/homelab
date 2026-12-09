@@ -5,6 +5,13 @@
 
 version: "3"
 
+# Starting a container while a mounted MEDIA_ROOT is missing hands it the empty
+# directory underneath, and the apps then treat the library as deleted. A
+# MEDIA_ROOT that is not listed in /etc/fstab is a plain directory and passes.
+x-media-mounted: &media-mounted
+  sh: '! findmnt --fstab -n "$MEDIA_ROOT" >/dev/null || mountpoint -q "$MEDIA_ROOT"'
+  msg: "{{.MEDIA_ROOT}} is not mounted; mount it first (sudo mount {{.MEDIA_ROOT}})"
+
 tasks:
   init:
     desc: "Create {{.SERVICE}}'s directories and fix their ownership (once, and after moving them)"
@@ -15,8 +22,18 @@ tasks:
   start:
     desc: "Start {{.SERVICE}} (run {{.SERVICE}}:init once before the first start)"
     dir: "{{.ROOT_DIR}}/services/{{.SERVICE}}"
+    preconditions:
+      - *media-mounted
     cmds:
       - docker compose up -d {{.CLI_ARGS}}
+
+  restart:
+    desc: "Restart {{.SERVICE}}"
+    dir: "{{.ROOT_DIR}}/services/{{.SERVICE}}"
+    preconditions:
+      - *media-mounted
+    cmds:
+      - docker compose restart {{.CLI_ARGS}}
 
   down:
     desc: "Stop {{.SERVICE}}"

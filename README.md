@@ -47,6 +47,13 @@ Task, but since a lot of the files are using environment variables it is necessa
 
 4. **Start:** `task SERVICE:start`. `task --list` shows every task.
 
+5. **If `MEDIA_ROOT` is a network share,** mount it from `/etc/fstab` and run
+   `task docker:require-media` once. Docker then waits for the share at boot.
+   Otherwise, if the share is unreachable, the containers start with the empty
+   directory underneath and the apps treat the library as deleted. Start and
+   restart tasks refuse to run while it is missing; after mounting it late,
+   `task restart` restarts everything.
+
 Without Task, export the variables first (`set -a; source .env.local; set +a`),
 then run `./init.sh` once and `docker compose up -d` in the service's
 directory under `services/`.

@@ -25,6 +25,16 @@ includes:
       SERVICE: plex
 
 tasks:
+  restart:
+    desc: Restart every service, e.g. after the media share was mounted late
+    cmds:
+      - for: [audiobookshelf, sabnzbd, arr-stack, plex]
+        task: "{{.ITEM}}:restart"
+
+  docker:require-media:
+    desc: Make Docker start only once MEDIA_ROOT is mounted (asks for sudo)
+    cmd: ./scripts/require-media.sh
+
   backup:
     desc: Back up the application data now (stops the containers meanwhile)
     cmd: ./scripts/backup.sh backup
