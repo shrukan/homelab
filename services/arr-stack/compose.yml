@@ -13,7 +13,7 @@ services:
       - "${SONARR_PORT:-8989}:8989"
     restart: unless-stopped
   radarr:
-    image: lscr.io/linuxserver/radarr:6.1.1
+    image: lscr.io/linuxserver/radarr:7.0.3
     container_name: radarr
     environment:
       - "PUID=${PUID:?set PUID, see .env.example}"
@@ -26,7 +26,7 @@ services:
       - "${RADARR_PORT:-7878}:7878"
     restart: unless-stopped
   radarr4k:
-    image: lscr.io/linuxserver/radarr:6.1.1
+    image: lscr.io/linuxserver/radarr:7.0.3
     container_name: radarr4k
     environment:
       - "PUID=${PUID:?set PUID, see .env.example}"
