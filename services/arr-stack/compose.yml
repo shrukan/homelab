@@ -98,7 +98,7 @@ services:
       - "TZ=${TZ:-Etc/UTC}"
     restart: unless-stopped
   umlautadaptarr:
-    image: pcjones/umlautadaptarr:0.7.5
+    image: pcjones/umlautadaptarr:0.7.6
     container_name: umlautadaptarr
     user: "${PUID:?set PUID, see .env.example}:${PGID:?set PGID, see .env.example}"
     ports:
