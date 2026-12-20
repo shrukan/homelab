@@ -23,4 +23,5 @@ services:
       - "homepage.widget.type=audiobookshelf"
       - "homepage.widget.url=http://${HOMELAB_HOST:-localhost}:${ABS_PORT:-13378}"
       - "homepage.widget.key={{HOMEPAGE_VAR_ABS_KEY}}"
+      - "homepage.widget.fields=[\"books\", \"booksDuration\"]"
     restart: unless-stopped
