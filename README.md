@@ -22,6 +22,7 @@ Following services are available
 * Uptime Kuma: Monitors the other services and the nightly backup, and sends a
   notification when one of them fails.
 * Homepage: Dashboard linking every service, with live figures from each.
+* Profilarr: Quality profiles and custom formats, synced to Sonarr and Radarr.
 
 ## Getting Started
 

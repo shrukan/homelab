@@ -159,27 +159,6 @@ services:
       - "homepage.href=http://${HOMELAB_HOST:-localhost}:${REQUESTRR_PORT:-4545}"
       - "homepage.description=Discord request bot"
     restart: unless-stopped
-  profilarr:
-    image: santiagosayshey/profilarr:v1.1.5
-    container_name: profilarr
-    ports:
-      - "${PROFILARR_PORT:-6868}:6868"
-    volumes:
-      - "${APPDATA_ROOT:?set APPDATA_ROOT, see .env.example}/arr_stack/profilarr/config:/config"
-    # no user: the entrypoint needs root, then drops to PUID:PGID itself
-    environment:
-      - "PUID=${PUID:?set PUID, see .env.example}"
-      - "PGID=${PGID:?set PGID, see .env.example}"
-      - "TZ=${TZ:-Etc/UTC}"
-    # Tile on the Homepage dashboard (services/homepage)
-    labels:
-      - "homepage.group=Automation"
-      - "homepage.name=Profilarr"
-      - "homepage.weight=60"
-      - "homepage.icon=profilarr.png"
-      - "homepage.href=http://${HOMELAB_HOST:-localhost}:${PROFILARR_PORT:-6868}"
-      - "homepage.description=Quality profiles"
-    restart: unless-stopped
   umlautadaptarr:
     image: pcjones/umlautadaptarr:0.7.6
     container_name: umlautadaptarr

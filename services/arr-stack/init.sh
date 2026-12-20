@@ -25,8 +25,7 @@ mkdir -p \
 	"${APPDATA_ROOT}/arr_stack/prowlarr/config" \
 	"${APPDATA_ROOT}/arr_stack/seerr/config" \
 	"${APPDATA_ROOT}/arr_stack/tautulli/config" \
-	"${APPDATA_ROOT}/arr_stack/requestrr/config" \
-	"${APPDATA_ROOT}/arr_stack/profilarr/config"
+	"${APPDATA_ROOT}/arr_stack/requestrr/config"
 
 # Apply ownership (important for Docker permissions), escalating only if needed
 ensure_owner "${APPDATA_ROOT}/arr_stack"

@@ -12,6 +12,7 @@ updates:
       - "/services/sabnzbd"
       - "/services/uptime-kuma"
       - "/services/homepage"
+      - "/services/profilarr"
     schedule:
       interval: "weekly"
     commit-message:
