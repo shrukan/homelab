@@ -62,7 +62,7 @@ services:
       - "${SEERR_PORT:-5055}:5055"
     restart: unless-stopped
   tautulli:
-    image: ghcr.io/tautulli/tautulli:v2.17.1
+    image: ghcr.io/tautulli/tautulli:v2.19.2
     container_name: tautulli
     environment:
       - "PUID=${PUID:?set PUID, see .env.example}"
