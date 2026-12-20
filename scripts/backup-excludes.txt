@@ -12,6 +12,10 @@
 **/Plex Media Server/Logs
 **/Plex Media Server/Updates
 
+# Plex's own database copies, made every few days. The live databases next to
+# them are backed up.
+**/Plug-in Support/Databases/*.db-20*
+
 # Plex artwork, thumbnails and downloaded metadata. Usually the bulk of the
 # config directory and all of it is re-fetched on demand. Nothing personal
 # lives here: watch history, collections and ratings are in the library
@@ -24,6 +28,17 @@
 
 # Audiobookshelf transcoder scratch, only there while someone listens
 **/audiobookshelf/metadata/streams
+
+# Audiobookshelf's own nightly backups: zips of the database and metadata that
+# are backed up above in their original form. Kept on disk for a quick restore
+# in Audiobookshelf itself.
+**/audiobookshelf/metadata/backups
+
+# The same for the arr apps and Tautulli: their scheduled backups are copies of
+# databases that are backed up as they are. Kept on disk for restoring from
+# each app's own UI.
+**/arr_stack/*/config/Backups
+**/tautulli/config/backups
 
 # Posters and fanart the arr apps re-download on demand
 **/MediaCover
