@@ -20,6 +20,16 @@ services:
       - "homepage.icon=beszel.png"
       - "homepage.href=http://${HOMELAB_HOST:-localhost}:${BESZEL_PORT:-8090}"
       - "homepage.description=Host and container metrics"
+      # Logs in as its own superuser (Beszel offers no read-only access for
+      # this), credentials from .env.local; "homelab" is the system's name.
+      - "homepage.widget.type=beszel"
+      - "homepage.widget.version=2"
+      - "homepage.widget.url=http://${HOMELAB_HOST:-localhost}:${BESZEL_PORT:-8090}"
+      - "homepage.widget.username={{HOMEPAGE_VAR_BESZEL_USER}}"
+      - "homepage.widget.password={{HOMEPAGE_VAR_BESZEL_PASSWORD}}"
+      - "homepage.widget.systemId=homelab"
+      # The status dot already shows it runs; the header has CPU, memory and disk
+      - "homepage.widget.fields=[\"temp\", \"load\", \"network\"]"
     restart: unless-stopped
 
   agent:

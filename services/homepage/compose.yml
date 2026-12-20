@@ -28,6 +28,8 @@ services:
       HOMEPAGE_VAR_TAUTULLI_KEY: ${TAUTULLI_API_KEY:-}
       HOMEPAGE_VAR_PLEX_TOKEN: ${PLEX_TOKEN:-}
       HOMEPAGE_VAR_ABS_KEY: ${ABS_API_KEY:-}
+      HOMEPAGE_VAR_BESZEL_USER: ${BESZEL_HOMEPAGE_USER:-}
+      HOMEPAGE_VAR_BESZEL_PASSWORD: ${BESZEL_HOMEPAGE_PASSWORD:-}
     depends_on:
       - socket-proxy
     restart: unless-stopped
