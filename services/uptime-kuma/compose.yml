@@ -28,4 +28,6 @@ services:
       - "homepage.widget.type=uptimekuma"
       - "homepage.widget.url=http://${HOMELAB_HOST:-localhost}:${UPTIME_KUMA_PORT:-3001}"
       - "homepage.widget.slug=homelab"
+      # Without incidents: Homepage has no translation for its label
+      - "homepage.widget.fields=[\"up\", \"down\", \"uptime\"]"
     restart: unless-stopped

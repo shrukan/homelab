@@ -1,12 +1,16 @@
 # https://gethomepage.dev/widgets/info/
+# Two blocks with a label each: one disk icon per block, so the system disk
+# and the media share cannot be mistaken for each other.
 - resources:
+    label: System
     cpu: true
     memory: true
-    # / is the host's system disk, /media the media share (see compose.yml)
-    disk:
-      - /
-      - /media
+    disk: /
     uptime: true
+- resources:
+    # The media share, mounted read-only into Homepage (see compose.yml).
+    label: Media
+    disk: /media
 - datetime:
     text_size: md
     format:
