@@ -29,12 +29,17 @@ includes:
       SERVICE: uptime-kuma
       # Monitoring must run while the share is missing, to report it.
       NEEDS_MEDIA: false
+  homepage:
+    taskfile: ./services/tasks.yml
+    vars:
+      SERVICE: homepage
+      NEEDS_MEDIA: false
 
 tasks:
   restart:
     desc: Restart every service, e.g. after the media share was mounted late
     cmds:
-      - for: [audiobookshelf, sabnzbd, arr-stack, plex, uptime-kuma]
+      - for: [audiobookshelf, sabnzbd, arr-stack, plex, uptime-kuma, homepage]
         task: "{{.ITEM}}:restart"
 
   docker:require-media:

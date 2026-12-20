@@ -1,0 +1,5 @@
+# https://gethomepage.dev/configs/services/
+# Services are not listed here: each one declares its tile with homepage.*
+# labels in its own compose.yml, so a new service shows up with its compose
+# file. Add entries here only for things that do not run in Docker.
+[]

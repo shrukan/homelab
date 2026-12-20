@@ -11,6 +11,16 @@ services:
       - "${MEDIA_ROOT:?set MEDIA_ROOT, see .env.example}:/Media"
     ports:
       - "${SONARR_PORT:-8989}:8989"
+    # Tile on the Homepage dashboard (services/homepage)
+    labels:
+      - "homepage.group=Automation"
+      - "homepage.name=Sonarr"
+      - "homepage.icon=sonarr.png"
+      - "homepage.href=http://${HOMELAB_HOST:-localhost}:${SONARR_PORT:-8989}"
+      - "homepage.description=TV shows"
+      - "homepage.widget.type=sonarr"
+      - "homepage.widget.url=http://${HOMELAB_HOST:-localhost}:${SONARR_PORT:-8989}"
+      - "homepage.widget.key={{HOMEPAGE_VAR_SONARR_KEY}}"
     restart: unless-stopped
   radarr:
     image: lscr.io/linuxserver/radarr:7.0.3
@@ -24,6 +34,16 @@ services:
       - "${MEDIA_ROOT:?set MEDIA_ROOT, see .env.example}:/Media"
     ports:
       - "${RADARR_PORT:-7878}:7878"
+    # Tile on the Homepage dashboard (services/homepage)
+    labels:
+      - "homepage.group=Automation"
+      - "homepage.name=Radarr"
+      - "homepage.icon=radarr.png"
+      - "homepage.href=http://${HOMELAB_HOST:-localhost}:${RADARR_PORT:-7878}"
+      - "homepage.description=Movies"
+      - "homepage.widget.type=radarr"
+      - "homepage.widget.url=http://${HOMELAB_HOST:-localhost}:${RADARR_PORT:-7878}"
+      - "homepage.widget.key={{HOMEPAGE_VAR_RADARR_KEY}}"
     restart: unless-stopped
   radarr4k:
     image: lscr.io/linuxserver/radarr:7.0.3
@@ -37,6 +57,16 @@ services:
       - "${MEDIA_ROOT:?set MEDIA_ROOT, see .env.example}:/Media"
     ports:
       - "${RADARR4k_PORT:-7879}:7878"
+    # Tile on the Homepage dashboard (services/homepage)
+    labels:
+      - "homepage.group=Automation"
+      - "homepage.name=Radarr 4K"
+      - "homepage.icon=radarr.png"
+      - "homepage.href=http://${HOMELAB_HOST:-localhost}:${RADARR4k_PORT:-7879}"
+      - "homepage.description=4K movies"
+      - "homepage.widget.type=radarr"
+      - "homepage.widget.url=http://${HOMELAB_HOST:-localhost}:${RADARR4k_PORT:-7879}"
+      - "homepage.widget.key={{HOMEPAGE_VAR_RADARR4K_KEY}}"
     restart: unless-stopped
   prowlarr:
     image: lscr.io/linuxserver/prowlarr:3.1.0
@@ -49,6 +79,16 @@ services:
       - "${APPDATA_ROOT:?set APPDATA_ROOT, see .env.example}/arr_stack/prowlarr/config:/config"
     ports:
       - "${PROWLARR_PORT:-9696}:9696"
+    # Tile on the Homepage dashboard (services/homepage)
+    labels:
+      - "homepage.group=Automation"
+      - "homepage.name=Prowlarr"
+      - "homepage.icon=prowlarr.png"
+      - "homepage.href=http://${HOMELAB_HOST:-localhost}:${PROWLARR_PORT:-9696}"
+      - "homepage.description=Indexers"
+      - "homepage.widget.type=prowlarr"
+      - "homepage.widget.url=http://${HOMELAB_HOST:-localhost}:${PROWLARR_PORT:-9696}"
+      - "homepage.widget.key={{HOMEPAGE_VAR_PROWLARR_KEY}}"
     restart: unless-stopped
   seerr:
     image: ghcr.io/seerr-team/seerr:v3.5.2
@@ -60,6 +100,16 @@ services:
       - "${APPDATA_ROOT:?set APPDATA_ROOT, see .env.example}/arr_stack/seerr/config:/app/config"
     ports:
       - "${SEERR_PORT:-5055}:5055"
+    # Tile on the Homepage dashboard (services/homepage)
+    labels:
+      - "homepage.group=Media"
+      - "homepage.name=Seerr"
+      - "homepage.icon=seerr.png"
+      - "homepage.href=http://${HOMELAB_HOST:-localhost}:${SEERR_PORT:-5055}"
+      - "homepage.description=Request movies and shows"
+      - "homepage.widget.type=seerr"
+      - "homepage.widget.url=http://${HOMELAB_HOST:-localhost}:${SEERR_PORT:-5055}"
+      - "homepage.widget.key={{HOMEPAGE_VAR_SEERR_KEY}}"
     restart: unless-stopped
   tautulli:
     image: ghcr.io/tautulli/tautulli:v2.19.2
@@ -72,6 +122,16 @@ services:
       - "${TAUTULLI_PORT:-8181}:8181"
     volumes:
       - "${APPDATA_ROOT:?set APPDATA_ROOT, see .env.example}/arr_stack/tautulli/config:/config"
+    # Tile on the Homepage dashboard (services/homepage)
+    labels:
+      - "homepage.group=Admin"
+      - "homepage.name=Tautulli"
+      - "homepage.icon=tautulli.png"
+      - "homepage.href=http://${HOMELAB_HOST:-localhost}:${TAUTULLI_PORT:-8181}"
+      - "homepage.description=Plex statistics"
+      - "homepage.widget.type=tautulli"
+      - "homepage.widget.url=http://${HOMELAB_HOST:-localhost}:${TAUTULLI_PORT:-8181}"
+      - "homepage.widget.key={{HOMEPAGE_VAR_TAUTULLI_KEY}}"
     restart: unless-stopped
   requestrr:
     image: thomst08/requestrr:v2.1.11
@@ -83,6 +143,13 @@ services:
       - "${REQUESTRR_PORT:-4545}:4545"
     volumes:
       - "${APPDATA_ROOT:?set APPDATA_ROOT, see .env.example}/arr_stack/requestrr/config:/root/config"
+    # Tile on the Homepage dashboard (services/homepage)
+    labels:
+      - "homepage.group=Admin"
+      - "homepage.name=Requestrr"
+      - "homepage.icon=requestrr.png"
+      - "homepage.href=http://${HOMELAB_HOST:-localhost}:${REQUESTRR_PORT:-4545}"
+      - "homepage.description=Discord request bot"
     restart: unless-stopped
   profilarr:
     image: santiagosayshey/profilarr:v1.1.5
@@ -96,6 +163,13 @@ services:
       - "PUID=${PUID:?set PUID, see .env.example}"
       - "PGID=${PGID:?set PGID, see .env.example}"
       - "TZ=${TZ:-Etc/UTC}"
+    # Tile on the Homepage dashboard (services/homepage)
+    labels:
+      - "homepage.group=Automation"
+      - "homepage.name=Profilarr"
+      - "homepage.icon=profilarr.png"
+      - "homepage.href=http://${HOMELAB_HOST:-localhost}:${PROFILARR_PORT:-6868}"
+      - "homepage.description=Quality profiles"
     restart: unless-stopped
   umlautadaptarr:
     image: pcjones/umlautadaptarr:0.7.6

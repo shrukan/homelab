@@ -1,0 +1,5 @@
+# https://gethomepage.dev/configs/docker/
+# The read-only socket proxy from compose.yml, not the Docker socket itself.
+homelab:
+  host: socket-proxy
+  port: 2375

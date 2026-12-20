@@ -13,4 +13,14 @@ services:
       - "${APPDATA_ROOT:?set APPDATA_ROOT, see .env.example}/audiobookshelf/metadata:/metadata"
     environment:
       TZ: ${TZ:-Etc/UTC}
+    # Tile on the Homepage dashboard (services/homepage)
+    labels:
+      - "homepage.group=Media"
+      - "homepage.name=Audiobookshelf"
+      - "homepage.icon=audiobookshelf.png"
+      - "homepage.href=http://${HOMELAB_HOST:-localhost}:${ABS_PORT:-13378}"
+      - "homepage.description=Audiobooks, books and comics"
+      - "homepage.widget.type=audiobookshelf"
+      - "homepage.widget.url=http://${HOMELAB_HOST:-localhost}:${ABS_PORT:-13378}"
+      - "homepage.widget.key={{HOMEPAGE_VAR_ABS_KEY}}"
     restart: unless-stopped

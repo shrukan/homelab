@@ -14,4 +14,14 @@ services:
       - "PLEX_GID=${PGID:?set PGID, see .env.example}"
       - "PLEX_CLAIM=${PLEX_CLAIM_TOKEN:-}"
       - "TZ=${TZ:-Etc/UTC}"
+    # Tile on the Homepage dashboard (services/homepage)
+    labels:
+      - "homepage.group=Media"
+      - "homepage.name=Plex"
+      - "homepage.icon=plex.png"
+      - "homepage.href=http://${HOMELAB_HOST:-localhost}:32400/web"
+      - "homepage.description=Movies and TV shows"
+      - "homepage.widget.type=plex"
+      - "homepage.widget.url=http://${HOMELAB_HOST:-localhost}:32400"
+      - "homepage.widget.key={{HOMEPAGE_VAR_PLEX_TOKEN}}"
     restart: unless-stopped

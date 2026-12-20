@@ -1,0 +1,46 @@
+services:
+  homepage:
+    image: ghcr.io/gethomepage/homepage:v2.10.0
+    container_name: homepage
+    user: "${PUID:?set PUID, see .env.example}:${PGID:?set PGID, see .env.example}"
+    ports:
+      - "${HOMEPAGE_PORT:-3000}:3000"
+    volumes:
+      # The configuration lives in this repository; Homepage only reads it.
+      - ./config:/app/config:ro
+    environment:
+      TZ: ${TZ:-Etc/UTC}
+      # Homepage refuses requests for any other host name.
+      HOMEPAGE_ALLOWED_HOSTS: "${HOMELAB_HOST:?set HOMELAB_HOST, see .env.example}:${HOMEPAGE_PORT:-3000}"
+      # The config directory is read-only, so log to the container log.
+      LOG_TARGETS: stdout
+      # API keys for the widgets, referenced in the labels as
+      # {{HOMEPAGE_VAR_...}}, so none of them ends up in a compose file.
+      HOMEPAGE_VAR_SONARR_KEY: ${SONARR_API_KEY:-}
+      HOMEPAGE_VAR_RADARR_KEY: ${RADARR_API_KEY:-}
+      HOMEPAGE_VAR_RADARR4K_KEY: ${RADARR4k_API_KEY:-}
+      HOMEPAGE_VAR_PROWLARR_KEY: ${PROWLARR_API_KEY:-}
+      HOMEPAGE_VAR_SABNZBD_KEY: ${SABNZBD_API_KEY:-}
+      HOMEPAGE_VAR_SEERR_KEY: ${SEERR_API_KEY:-}
+      HOMEPAGE_VAR_TAUTULLI_KEY: ${TAUTULLI_API_KEY:-}
+      HOMEPAGE_VAR_PLEX_TOKEN: ${PLEX_TOKEN:-}
+      HOMEPAGE_VAR_ABS_KEY: ${ABS_API_KEY:-}
+    depends_on:
+      - socket-proxy
+    restart: unless-stopped
+
+  # Homepage finds the services through their homepage.* labels and shows
+  # whether their containers run. The Docker socket would give it full control
+  # over the host; the proxy only lets it read container information.
+  socket-proxy:
+    image: lscr.io/linuxserver/socket-proxy:3.4.9
+    container_name: homepage-socket-proxy
+    environment:
+      CONTAINERS: 1
+      POST: 0
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock:ro
+    read_only: true
+    tmpfs:
+      - /run
+    restart: unless-stopped

@@ -16,4 +16,11 @@ services:
       - "host.docker.internal:host-gateway"
     environment:
       TZ: ${TZ:-Etc/UTC}
+    # Tile on the Homepage dashboard (services/homepage)
+    labels:
+      - "homepage.group=Admin"
+      - "homepage.name=Uptime Kuma"
+      - "homepage.icon=uptime-kuma.png"
+      - "homepage.href=http://${HOMELAB_HOST:-localhost}:${UPTIME_KUMA_PORT:-3001}"
+      - "homepage.description=Monitoring and alerts"
     restart: unless-stopped

@@ -11,6 +11,7 @@ updates:
       - "/services/plex"
       - "/services/sabnzbd"
       - "/services/uptime-kuma"
+      - "/services/homepage"
     schedule:
       interval: "weekly"
     commit-message:

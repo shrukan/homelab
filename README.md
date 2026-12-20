@@ -21,6 +21,7 @@ Following services are available
 * Plex: Tool for watching movies and TV shows.
 * Uptime Kuma: Monitors the other services and the nightly backup, and sends a
   notification when one of them fails.
+* Homepage: Dashboard linking every service, with live figures from each.
 
 ## Getting Started
 
@@ -152,3 +153,28 @@ restart tasks skip that check: it keeps running to report the missing share.
 Docker itself waits for the media share at boot when `task docker:require-media`
 was run. Until the share is there, Uptime Kuma does not run either, so it
 cannot report that case.
+
+## Dashboard
+
+Homepage shows every service as a tile with a link and live figures, at
+`http://HOMELAB_HOST:3000` (`HOMEPAGE_PORT`).
+
+Its configuration is in `services/homepage/config/` and mounted read-only:
+change it here, not in the container. The services are not listed there.
+Each one declares its tile with `homepage.*` labels in its own `compose.yml`,
+so a new service appears with its compose file and a removed one disappears.
+Homepage reads the labels, and whether the containers run, through a socket
+proxy that only allows reading container information, not the Docker socket
+itself.
+
+1. **Set `HOMELAB_HOST`** in `.env.local` to the address you open the dashboard
+   at, e.g. the host's IP. Homepage refuses requests for other host names, and
+   the tiles link there.
+2. **Add the API keys** of the widgets you want (see `.env.example`). The keys
+   reach Homepage as `HOMEPAGE_VAR_*` variables and are referenced in the
+   labels, so none of them is in a compose file. A widget without its key
+   shows an error; its tile and link still work.
+3. **Start it:** `task homepage:start`. A service's tile appears once its
+   container was created with the labels, so after adding or changing labels
+   run `task SERVICE:start` for that service (which recreates the container).
+

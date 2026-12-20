@@ -1,0 +1,19 @@
+# https://gethomepage.dev/configs/settings/
+title: Homelab
+theme: dark
+color: slate
+headerStyle: boxed
+statusStyle: dot
+hideVersion: true
+
+# The groups come from the homepage.group labels in the compose files.
+layout:
+  Media:
+    style: row
+    columns: 3
+  Automation:
+    style: row
+    columns: 3
+  Admin:
+    style: row
+    columns: 3
