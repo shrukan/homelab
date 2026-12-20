@@ -54,7 +54,7 @@ services:
   # it full control over the host; the proxy only lets it read, and only on
   # this machine (127.0.0.1).
   socket-proxy:
-    image: lscr.io/linuxserver/socket-proxy:3.4.9
+    image: lscr.io/linuxserver/socket-proxy:3.4.10
     container_name: beszel-socket-proxy
     ports:
       - "127.0.0.1:${BESZEL_DOCKER_PROXY_PORT:-2376}:2375"
