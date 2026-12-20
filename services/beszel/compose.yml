@@ -1,0 +1,74 @@
+# Beszel: CPU, memory, disk and network of the host and of every container,
+# with history and alerts. The hub stores the history and serves the web UI;
+# the agent collects the figures and sends them to the hub.
+services:
+  hub:
+    image: henrygd/beszel:0.21.2
+    container_name: beszel
+    user: "${PUID:?set PUID, see .env.example}:${PGID:?set PGID, see .env.example}"
+    ports:
+      - "${BESZEL_PORT:-8090}:8090"
+    volumes:
+      - "${APPDATA_ROOT:?set APPDATA_ROOT, see .env.example}/beszel/hub:/beszel_data"
+    environment:
+      TZ: ${TZ:-Etc/UTC}
+    # Tile on the Homepage dashboard (services/homepage)
+    labels:
+      - "homepage.group=Admin"
+      - "homepage.name=Beszel"
+      - "homepage.weight=15"
+      - "homepage.icon=beszel.png"
+      - "homepage.href=http://${HOMELAB_HOST:-localhost}:${BESZEL_PORT:-8090}"
+      - "homepage.description=Host and container metrics"
+    restart: unless-stopped
+
+  agent:
+    image: henrygd/beszel-agent:0.21.2
+    container_name: beszel-agent
+    user: "${PUID:?set PUID, see .env.example}:${PGID:?set PGID, see .env.example}"
+    # On the host network the agent sees the host's interfaces, so the network
+    # graphs show the machine's traffic rather than the container's.
+    network_mode: host
+    volumes:
+      - "${APPDATA_ROOT:?set APPDATA_ROOT, see .env.example}/beszel/agent:/var/lib/beszel-agent"
+      # Disk usage of the media share, shown as "media". Read-only, and the
+      # agent does not need the share to run.
+      - "${MEDIA_ROOT:?set MEDIA_ROOT, see .env.example}:/extra-filesystems/media:ro"
+    environment:
+      TZ: ${TZ:-Etc/UTC}
+      # From the hub's "Add system" dialog, see .env.example
+      KEY: ${BESZEL_AGENT_KEY:-}
+      TOKEN: ${BESZEL_AGENT_TOKEN:-}
+      # The agent connects to the hub itself, so it opens no port of its own.
+      HUB_URL: "http://localhost:${BESZEL_PORT:-8090}"
+      DISABLE_SSH: "true"
+      DOCKER_HOST: "tcp://127.0.0.1:${BESZEL_DOCKER_PROXY_PORT:-2376}"
+      # No systemd bus in the container
+      SKIP_SYSTEMD: "true"
+    depends_on:
+      - hub
+      - socket-proxy
+    restart: unless-stopped
+
+  # The agent reads container figures from Docker. The socket itself would give
+  # it full control over the host; the proxy only lets it read, and only on
+  # this machine (127.0.0.1).
+  socket-proxy:
+    image: lscr.io/linuxserver/socket-proxy:3.4.9
+    container_name: beszel-socket-proxy
+    ports:
+      - "127.0.0.1:${BESZEL_DOCKER_PROXY_PORT:-2376}:2375"
+    environment:
+      CONTAINERS: 1
+      IMAGES: 1
+      INFO: 1
+      VERSION: 1
+      # Container logs in Beszel's UI (read-only)
+      ALLOW_LOGS: 1
+      POST: 0
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock:ro
+    read_only: true
+    tmpfs:
+      - /run
+    restart: unless-stopped

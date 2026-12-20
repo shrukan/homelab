@@ -39,12 +39,17 @@ includes:
     vars:
       SERVICE: profilarr
       NEEDS_MEDIA: false
+  beszel:
+    taskfile: ./services/tasks.yml
+    vars:
+      SERVICE: beszel
+      NEEDS_MEDIA: false
 
 tasks:
   restart:
     desc: Restart every service, e.g. after the media share was mounted late
     cmds:
-      - for: [audiobookshelf, sabnzbd, arr-stack, plex, uptime-kuma, homepage, profilarr]
+      - for: [audiobookshelf, sabnzbd, arr-stack, plex, uptime-kuma, homepage, profilarr, beszel]
         task: "{{.ITEM}}:restart"
 
   docker:require-media:

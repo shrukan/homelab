@@ -23,6 +23,8 @@ Following services are available
   notification when one of them fails.
 * Homepage: Dashboard linking every service, with live figures from each.
 * Profilarr: Quality profiles and custom formats, synced to Sonarr and Radarr.
+* Beszel: CPU, memory, disk and network of the host and every container, with
+  history and alerts.
 
 ## Getting Started
 

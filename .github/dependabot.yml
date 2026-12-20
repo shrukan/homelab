@@ -13,6 +13,7 @@ updates:
       - "/services/uptime-kuma"
       - "/services/homepage"
       - "/services/profilarr"
+      - "/services/beszel"
     schedule:
       interval: "weekly"
     commit-message:
