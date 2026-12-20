@@ -58,8 +58,6 @@ appdata_containers() {
 
 STOPPED=()
 
-# Runs on any exit, including failure, so a broken backup never leaves the
-# lab switched off.
 restart_containers() {
 	local name
 	for name in ${STOPPED[@]+"${STOPPED[@]}"}; do
@@ -67,6 +65,29 @@ restart_containers() {
 		docker start "${name}" >/dev/null || echo "WARNING: could not start ${name}" >&2
 	done
 	STOPPED=()
+}
+
+# Reports the outcome to the Uptime Kuma push monitor in BACKUP_PUSH_URL, if
+# set. Uptime Kuma is stopped for the snapshot like every container using
+# APPDATA_ROOT and may still be starting, so the report is retried for a
+# minute. It only warns when it fails: a good backup stays a good backup.
+report() {
+	[ -n "${BACKUP_PUSH_URL:-}" ] || return 0
+	curl -fsS -o /dev/null -G --max-time 10 --retry 12 --retry-delay 5 --retry-all-errors \
+		--data-urlencode "status=$1" --data-urlencode "msg=$2" "${BACKUP_PUSH_URL}" ||
+		echo "WARNING: could not report the backup to ${BACKUP_PUSH_URL%%/api/push/*}" >&2
+}
+
+# Runs on any exit of a backup, including failure: containers first, so a
+# broken backup never leaves the lab switched off, then the report.
+finish() {
+	local rc=$?
+	restart_containers
+	if [ "${rc}" -eq 0 ]; then
+		report up OK
+	else
+		report down "backup failed with exit code ${rc}, see journalctl -u homelab-backup"
+	fi
 }
 
 do_backup() {
@@ -80,6 +101,9 @@ do_backup() {
 		echo "Error: a backup is already running" >&2
 		exit 1
 	}
+	trap finish EXIT
+	trap 'exit 130' INT
+	trap 'exit 143' TERM
 
 	# Gitignored, so this is usually the only copy in existence.
 	[ ! -f "${REPO_ROOT}/.env.local" ] || paths+=("${REPO_ROOT}/.env.local")
@@ -97,9 +121,6 @@ do_backup() {
 	restic unlock # only locks left behind by a crashed run
 	names="$(appdata_containers)"
 
-	trap restart_containers EXIT
-	trap 'exit 130' INT
-	trap 'exit 143' TERM
 	for name in ${names}; do
 		echo "Stopping ${name}..."
 		STOPPED+=("${name}")

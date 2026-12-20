@@ -19,6 +19,8 @@ Following services are available
 * Sabnzbd: NZB downloader.
 * Arr-Stack: Multiple Arr apps for tv-show and movie management.
 * Plex: Tool for watching movies and TV shows.
+* Uptime Kuma: Monitors the other services and the nightly backup, and sends a
+  notification when one of them fails.
 
 ## Getting Started
 
@@ -97,6 +99,56 @@ starts them again afterwards, even if the backup fails.
 3. **Schedule it:** `task backup:install` runs it nightly at 04:00 as the current
    user. `systemctl status homelab-backup.service` shows how the last run went.
 
+4. **Get notified:** with `BACKUP_PUSH_URL` set, every run reports to Uptime
+   Kuma, see *Monitoring*.
+
 Restore a snapshot into a scratch directory with
 `task backup:restore -- latest /tmp/restore`. Do this once before you need it,
 an untested backup is only a hypothesis.
+
+## Monitoring
+
+Uptime Kuma checks the services and notifies you when one stops answering or
+the nightly backup fails. It does not need the media share, so its start and
+restart tasks skip that check: it keeps running to report the missing share.
+
+1. **Start it:** `task uptime-kuma:init`, then `task uptime-kuma:start`, and
+   create the admin account at `http://HOST:3001` (`UPTIME_KUMA_PORT`).
+
+2. **Notifications:** Settings → Notifications, e.g. ntfy, Telegram, Discord or
+   email. Tick *Default enabled* so every new monitor uses it.
+
+3. **One HTTP monitor per service.** The other services run in their own
+   compose projects, so use their published ports on the host, reached from the
+   container as `host.docker.internal`:
+
+   | Service | URL |
+   | --- | --- |
+   | Sonarr | `http://host.docker.internal:8989/ping` |
+   | Radarr | `http://host.docker.internal:7878/ping` |
+   | Radarr 4K | `http://host.docker.internal:7879/ping` |
+   | Prowlarr | `http://host.docker.internal:9696/ping` |
+   | Seerr | `http://host.docker.internal:5055` |
+   | Tautulli | `http://host.docker.internal:8181` |
+   | SABnzbd | `http://172.17.0.1:8080` (see below) |
+   | Plex | `http://host.docker.internal:32400/identity` |
+   | Audiobookshelf | `http://host.docker.internal:13378/healthcheck` |
+
+   SABnzbd refuses unknown host names ("Hostname verification failed") but
+   accepts IP addresses, so it gets the IP `host.docker.internal` stands for
+   (`docker exec uptime-kuma getent hosts host.docker.internal`, usually
+   `172.17.0.1`). Alternatively add `host.docker.internal` to SABnzbd's
+   `host_whitelist` (Config → Special). Seerr and Tautulli redirect to their
+   login page, which counts as up.
+
+   Adjust the ports if `.env.local` changes them. Give each monitor a few
+   retries: the nightly backup stops the containers for a few minutes.
+
+4. **The backup:** add a monitor of type *Push* with a heartbeat interval of
+   25 hours (90000 seconds), and put its URL, without the query part, into
+   `BACKUP_PUSH_URL` in `.env.local`. Each run then reports up, or down with
+   the reason; a run that never happens is reported when the interval passes.
+
+Docker itself waits for the media share at boot when `task docker:require-media`
+was run. Until the share is there, Uptime Kuma does not run either, so it
+cannot report that case.

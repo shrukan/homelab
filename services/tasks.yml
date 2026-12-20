@@ -8,8 +8,9 @@ version: "3"
 # Starting a container while a mounted MEDIA_ROOT is missing hands it the empty
 # directory underneath, and the apps then treat the library as deleted. A
 # MEDIA_ROOT that is not listed in /etc/fstab is a plain directory and passes.
+# A service that does not use the share sets NEEDS_MEDIA to false.
 x-media-mounted: &media-mounted
-  sh: '! findmnt --fstab -n "$MEDIA_ROOT" >/dev/null || mountpoint -q "$MEDIA_ROOT"'
+  sh: '[ "{{.NEEDS_MEDIA}}" = false ] || ! findmnt --fstab -n "$MEDIA_ROOT" >/dev/null || mountpoint -q "$MEDIA_ROOT"'
   msg: "{{.MEDIA_ROOT}} is not mounted; mount it first (sudo mount {{.MEDIA_ROOT}})"
 
 tasks:

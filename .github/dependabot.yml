@@ -10,6 +10,7 @@ updates:
       - "/services/audiobookshelf"
       - "/services/plex"
       - "/services/sabnzbd"
+      - "/services/uptime-kuma"
     schedule:
       interval: "weekly"
     commit-message:

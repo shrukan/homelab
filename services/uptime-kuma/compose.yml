@@ -1,0 +1,19 @@
+services:
+  uptime-kuma:
+    # rootless: runs as the user below instead of root; slim: without the
+    # embedded MariaDB and Chromium, which SQLite and HTTP monitors do not need.
+    image: louislam/uptime-kuma:2.5.13-slim-rootless
+    container_name: uptime-kuma
+    user: "${PUID:?set PUID, see .env.example}:${PGID:?set PGID, see .env.example}"
+    ports:
+      - "${UPTIME_KUMA_PORT:-3001}:3001"
+    volumes:
+      - "${APPDATA_ROOT:?set APPDATA_ROOT, see .env.example}/uptime-kuma/data:/app/data"
+    # The other services run in their own compose projects, so they are not on
+    # this network: monitors reach them through their published ports, e.g.
+    # http://host.docker.internal:7878 for Radarr.
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    environment:
+      TZ: ${TZ:-Etc/UTC}
+    restart: unless-stopped
