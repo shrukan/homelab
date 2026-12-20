@@ -20,7 +20,12 @@ services:
     labels:
       - "homepage.group=Admin"
       - "homepage.name=Uptime Kuma"
+      - "homepage.weight=10"
       - "homepage.icon=uptime-kuma.png"
       - "homepage.href=http://${HOMELAB_HOST:-localhost}:${UPTIME_KUMA_PORT:-3001}"
       - "homepage.description=Monitoring and alerts"
+      # Reads the status page with this slug; create it in Uptime Kuma first
+      - "homepage.widget.type=uptimekuma"
+      - "homepage.widget.url=http://${HOMELAB_HOST:-localhost}:${UPTIME_KUMA_PORT:-3001}"
+      - "homepage.widget.slug=homelab"
     restart: unless-stopped

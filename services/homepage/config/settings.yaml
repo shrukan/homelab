@@ -5,6 +5,7 @@ color: zinc
 headerStyle: boxed
 statusStyle: dot
 hideVersion: true
+useEqualHeights: true
 
 # The groups come from the homepage.group labels in the compose files.
 layout:

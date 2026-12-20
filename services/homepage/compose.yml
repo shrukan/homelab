@@ -8,6 +8,9 @@ services:
     volumes:
       # The configuration lives in this repository; Homepage only reads it.
       - ./config:/app/config:ro
+      # Only for the disk usage in widgets.yaml. Read-only, and Homepage does
+      # not need the share to run: without it, the widget shows the folder underneath.
+      - "${MEDIA_ROOT:?set MEDIA_ROOT, see .env.example}:/media:ro"
     environment:
       TZ: ${TZ:-Etc/UTC}
       # Homepage refuses requests for any other host name.

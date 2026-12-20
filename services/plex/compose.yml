@@ -18,6 +18,7 @@ services:
     labels:
       - "homepage.group=Media"
       - "homepage.name=Plex"
+      - "homepage.weight=10"
       - "homepage.icon=plex.png"
       - "homepage.href=http://${HOMELAB_HOST:-localhost}:32400/web"
       - "homepage.description=Movies and TV shows"

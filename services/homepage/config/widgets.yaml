@@ -2,7 +2,10 @@
 - resources:
     cpu: true
     memory: true
-    disk: /
+    # / is the host's system disk, /media the media share (see compose.yml)
+    disk:
+      - /
+      - /media
     uptime: true
 - datetime:
     text_size: md

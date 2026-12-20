@@ -15,6 +15,7 @@ services:
     labels:
       - "homepage.group=Automation"
       - "homepage.name=SABnzbd"
+      - "homepage.weight=50"
       - "homepage.icon=sabnzbd.png"
       - "homepage.href=http://${HOMELAB_HOST:-localhost}:${SABNZBD_PORT:-8080}"
       - "homepage.description=Downloads"

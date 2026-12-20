@@ -17,6 +17,7 @@ services:
     labels:
       - "homepage.group=Media"
       - "homepage.name=Audiobookshelf"
+      - "homepage.weight=30"
       - "homepage.icon=audiobookshelf.png"
       - "homepage.href=http://${HOMELAB_HOST:-localhost}:${ABS_PORT:-13378}"
       - "homepage.description=Audiobooks, books and comics"

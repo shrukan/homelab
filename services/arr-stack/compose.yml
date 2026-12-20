@@ -15,6 +15,7 @@ services:
     labels:
       - "homepage.group=Automation"
       - "homepage.name=Sonarr"
+      - "homepage.weight=10"
       - "homepage.icon=sonarr.png"
       - "homepage.href=http://${HOMELAB_HOST:-localhost}:${SONARR_PORT:-8989}"
       - "homepage.description=TV shows"
@@ -38,6 +39,7 @@ services:
     labels:
       - "homepage.group=Automation"
       - "homepage.name=Radarr"
+      - "homepage.weight=20"
       - "homepage.icon=radarr.png"
       - "homepage.href=http://${HOMELAB_HOST:-localhost}:${RADARR_PORT:-7878}"
       - "homepage.description=Movies"
@@ -61,6 +63,7 @@ services:
     labels:
       - "homepage.group=Automation"
       - "homepage.name=Radarr 4K"
+      - "homepage.weight=30"
       - "homepage.icon=radarr.png"
       - "homepage.href=http://${HOMELAB_HOST:-localhost}:${RADARR4k_PORT:-7879}"
       - "homepage.description=4K movies"
@@ -83,6 +86,7 @@ services:
     labels:
       - "homepage.group=Automation"
       - "homepage.name=Prowlarr"
+      - "homepage.weight=40"
       - "homepage.icon=prowlarr.png"
       - "homepage.href=http://${HOMELAB_HOST:-localhost}:${PROWLARR_PORT:-9696}"
       - "homepage.description=Indexers"
@@ -104,6 +108,7 @@ services:
     labels:
       - "homepage.group=Media"
       - "homepage.name=Seerr"
+      - "homepage.weight=20"
       - "homepage.icon=seerr.png"
       - "homepage.href=http://${HOMELAB_HOST:-localhost}:${SEERR_PORT:-5055}"
       - "homepage.description=Request movies and shows"
@@ -127,6 +132,7 @@ services:
     labels:
       - "homepage.group=Admin"
       - "homepage.name=Tautulli"
+      - "homepage.weight=20"
       - "homepage.icon=tautulli.png"
       - "homepage.href=http://${HOMELAB_HOST:-localhost}:${TAUTULLI_PORT:-8181}"
       - "homepage.description=Plex statistics"
@@ -148,6 +154,7 @@ services:
     labels:
       - "homepage.group=Admin"
       - "homepage.name=Requestrr"
+      - "homepage.weight=30"
       - "homepage.icon=requestrr.png"
       - "homepage.href=http://${HOMELAB_HOST:-localhost}:${REQUESTRR_PORT:-4545}"
       - "homepage.description=Discord request bot"
@@ -168,6 +175,7 @@ services:
     labels:
       - "homepage.group=Automation"
       - "homepage.name=Profilarr"
+      - "homepage.weight=60"
       - "homepage.icon=profilarr.png"
       - "homepage.href=http://${HOMELAB_HOST:-localhost}:${PROFILARR_PORT:-6868}"
       - "homepage.description=Quality profiles"
