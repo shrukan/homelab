@@ -24,4 +24,5 @@ services:
       - "homepage.widget.type=plex"
       - "homepage.widget.url=http://${HOMELAB_HOST:-localhost}:32400"
       - "homepage.widget.key={{HOMEPAGE_VAR_PLEX_TOKEN}}"
+      - "homepage.widget.fields=[\"streams\", \"movies\", \"tv\"]"
     restart: unless-stopped

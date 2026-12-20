@@ -1,7 +1,7 @@
 # https://gethomepage.dev/configs/settings/
 title: Homelab
 theme: dark
-color: slate
+color: zinc
 headerStyle: boxed
 statusStyle: dot
 hideVersion: true
