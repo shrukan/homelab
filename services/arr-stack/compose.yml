@@ -110,6 +110,7 @@ services:
       - "homepage.widget.type=seerr"
       - "homepage.widget.url=http://${HOMELAB_HOST:-localhost}:${SEERR_PORT:-5055}"
       - "homepage.widget.key={{HOMEPAGE_VAR_SEERR_KEY}}"
+      - "homepage.widget.fields=[\"pending\", \"processing\", \"available\", \"issues\"]"
     restart: unless-stopped
   tautulli:
     image: ghcr.io/tautulli/tautulli:v2.19.2
