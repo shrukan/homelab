@@ -16,5 +16,11 @@ updates:
       - "/services/beszel"
     schedule:
       interval: "weekly"
+    # Images used by several services: one pull request for all of their
+    # directories instead of one per directory.
+    groups:
+      socket-proxy:
+        patterns:
+          - "*socket-proxy*"
     commit-message:
       prefix: "chore(services)"
