@@ -141,7 +141,7 @@ services:
       - "homepage.widget.key={{HOMEPAGE_VAR_TAUTULLI_KEY}}"
     restart: unless-stopped
   requestrr:
-    image: thomst08/requestrr:v2.1.11
+    image: thomst08/requestrr:v2.1.12
     container_name: requestrr
     user: "${PUID:?set PUID, see .env.example}:${PGID:?set PGID, see .env.example}"
     environment:
