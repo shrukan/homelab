@@ -58,12 +58,33 @@ appdata_containers() {
 
 STOPPED=()
 
+# Monitoring containers go down before everything else and come back after it,
+# so they neither see services being stopped nor check them while they boot.
+MONITORS="${BACKUP_MONITOR_CONTAINERS:-uptime-kuma}"
+MONITOR_DELAY="${BACKUP_MONITOR_DELAY:-60}"
+
+is_monitor() {
+	[[ " ${MONITORS} " == *" $1 "* ]]
+}
+
 restart_containers() {
-	local name
+	local name monitors=()
 	for name in ${STOPPED[@]+"${STOPPED[@]}"}; do
+		if is_monitor "${name}"; then
+			monitors+=("${name}")
+			continue
+		fi
 		echo "Starting ${name}..."
 		docker start "${name}" >/dev/null || echo "WARNING: could not start ${name}" >&2
 	done
+	if [ "${#monitors[@]}" -gt 0 ]; then
+		echo "Waiting ${MONITOR_DELAY}s for the services to boot..."
+		sleep "${MONITOR_DELAY}"
+		for name in "${monitors[@]}"; do
+			echo "Starting ${name}..."
+			docker start "${name}" >/dev/null || echo "WARNING: could not start ${name}" >&2
+		done
+	fi
 	STOPPED=()
 }
 
@@ -121,6 +142,8 @@ do_backup() {
 	restic unlock # only locks left behind by a crashed run
 	names="$(appdata_containers)"
 
+	# Monitors first, see MONITORS.
+	names="$(for name in ${names}; do is_monitor "${name}" && echo "0 ${name}" || echo "1 ${name}"; done | sort | cut -d' ' -f2)"
 	for name in ${names}; do
 		echo "Stopping ${name}..."
 		STOPPED+=("${name}")
