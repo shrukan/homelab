@@ -44,6 +44,15 @@ services:
       KOMF_KOMGA_USER: ${KOMGA_USER:-}
       KOMF_KOMGA_PASSWORD: ${KOMGA_PASSWORD:-}
       KOMF_METADATA_PROVIDERS_COMIC_VINE_API_KEY: ${COMICVINE_API_KEY:-}
+    # Komf connects to Komga only once, at startup, and does not retry. Waiting
+    # here rather than with depends_on also covers a reboot and the end of the
+    # nightly backup, which start the containers on their own.
+    entrypoint:
+      - bash
+      - -c
+      - |
+        until (exec 3<>/dev/tcp/komga/25600) 2>/dev/null; do sleep 2; done
+        exec java -jar komf-app-1.0.0-SNAPSHOT-all.jar
     depends_on:
       - komga
     restart: unless-stopped
