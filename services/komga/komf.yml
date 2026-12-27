@@ -9,7 +9,7 @@ komga:
       updateModes: [API]
       seriesCovers: true
 metadataProviders:
-  # A folder named e.g. "Asterix [cv-12345]" uses that ComicVine volume
+  # A folder named e.g. "Series [cv-12345]" uses that ComicVine volume
   # instead of searching by name
   comicVineIdFormat: "[cv-{id}]"
   defaultProviders:

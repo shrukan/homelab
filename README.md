@@ -7,6 +7,8 @@ consisting of various containers.
 
 * `services/`: All service related files such as compose and initialization script.
 * `scripts/`: Maintenance scripts and the systemd units that schedule them.
+* `docs/genres-and-tags.md`: Which genres and tags to use in Audiobookshelf and
+  Komga.
 * `.github/dependabot.yml`: Proposes a pull request when a newer image version is
   published. A new service directory has to be added to its list, and to the
   `includes` in `Taskfile.yml`.
@@ -70,7 +72,20 @@ directory under `services/`.
 Komga reads `Library/Comics` and `Library/Mangas` under `MEDIA_ROOT`, seen in
 the container as `/comics` and `/mangas`. Every folder that contains files is
 one series, so all volumes of a series belong directly into the same folder:
-`Comics/Asterix/Asterix der Gallier.cbz`, not in a folder per volume.
+`Comics/Series/Series 01 (Title).cbz`, not in a folder per volume. Western
+comics go into `Comics`, manga, manhwa and webtoons into `Mangas`, since Komf
+uses different metadata sources for them.
+
+Name the files so that Komf recognizes the number:
+
+| Type | Name |
+| --- | --- |
+| Manga volume | `Series v01.cbz` |
+| Manga chapter | `Series c001.cbz` |
+| Comic | `Series 01 (Title).cbz` |
+
+Leading zeros keep the order right. In a comic's name, only parentheses may
+follow the number: Komf ignores it in `Series 01 - Title.cbz`.
 
 1. **Start it:** `task komga:init`, then `task komga:start`. Create the admin
    account at `http://HOMELAB_HOST:25600` (`KOMGA_PORT`) and add a library for
@@ -78,9 +93,10 @@ one series, so all volumes of a series belong directly into the same folder:
 2. **Metadata:** set `KOMGA_USER`, `KOMGA_PASSWORD` and `COMICVINE_API_KEY` in
    `.env.local`, enable `comicVine` in
    `APPDATA_ROOT/komf/config/application.yml`, and run `task komga:start` and
-   `task komga:restart`. Komf then handles every series that is added.
+   `task komga:restart`. Komf then handles every series that is added. Set
+   genres and tags by hand, see [Genres and tags](docs/genres-and-tags.md).
 3. **Wrong match:** append the ComicVine volume to the folder name, e.g.
-   `Asterix [cv-12345]`, with the number from the volume's address
+   `Series [cv-12345]`, with the number from the volume's address
    (`4050-12345`). This needs `comicVineIdFormat`, which `init.sh` sets in a
    new `application.yml`.
 
