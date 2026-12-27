@@ -24,7 +24,7 @@ services:
       - "homepage.widget.key={{HOMEPAGE_VAR_SONARR_KEY}}"
     restart: unless-stopped
   radarr:
-    image: lscr.io/linuxserver/radarr:7.0.3
+    image: lscr.io/linuxserver/radarr:7.1.2
     container_name: radarr
     environment:
       - "PUID=${PUID:?set PUID, see .env.example}"
@@ -48,7 +48,7 @@ services:
       - "homepage.widget.key={{HOMEPAGE_VAR_RADARR_KEY}}"
     restart: unless-stopped
   radarr4k:
-    image: lscr.io/linuxserver/radarr:7.0.3
+    image: lscr.io/linuxserver/radarr:7.1.2
     container_name: radarr4k
     environment:
       - "PUID=${PUID:?set PUID, see .env.example}"
