@@ -8,7 +8,6 @@ services:
     volumes:
       - "${MEDIA_ROOT:?set MEDIA_ROOT, see .env.example}/Library/Books:/books"
       - "${MEDIA_ROOT:?set MEDIA_ROOT, see .env.example}/Library/Audiobooks:/audiobooks"
-      - "${MEDIA_ROOT:?set MEDIA_ROOT, see .env.example}/Library/Comics:/comics"
       - "${APPDATA_ROOT:?set APPDATA_ROOT, see .env.example}/audiobookshelf/config:/config"
       - "${APPDATA_ROOT:?set APPDATA_ROOT, see .env.example}/audiobookshelf/metadata:/metadata"
     environment:
@@ -20,7 +19,7 @@ services:
       - "homepage.weight=30"
       - "homepage.icon=audiobookshelf.png"
       - "homepage.href=http://${HOMELAB_HOST:-localhost}:${ABS_PORT:-13378}"
-      - "homepage.description=Audiobooks, books and comics"
+      - "homepage.description=Audiobooks and books"
       - "homepage.widget.type=audiobookshelf"
       - "homepage.widget.url=http://${HOMELAB_HOST:-localhost}:${ABS_PORT:-13378}"
       - "homepage.widget.key={{HOMEPAGE_VAR_ABS_KEY}}"

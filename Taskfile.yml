@@ -11,6 +11,10 @@ includes:
     taskfile: ./services/tasks.yml
     vars:
       SERVICE: audiobookshelf
+  komga:
+    taskfile: ./services/tasks.yml
+    vars:
+      SERVICE: komga
   sabnzbd:
     taskfile: ./services/tasks.yml
     vars:
@@ -49,7 +53,7 @@ tasks:
   restart:
     desc: Restart every service, e.g. after the media share was mounted late
     cmds:
-      - for: [audiobookshelf, sabnzbd, arr-stack, plex, uptime-kuma, homepage, profilarr, beszel]
+      - for: [audiobookshelf, komga, sabnzbd, arr-stack, plex, uptime-kuma, homepage, profilarr, beszel]
         task: "{{.ITEM}}:restart"
 
   docker:require-media:

@@ -1,0 +1,22 @@
+# Starting point for Komf's application.yml, copied by init.sh when there is
+# none yet. All options: https://github.com/Snd-R/komf#example-applicationyml-config
+komga:
+  eventListener:
+    enabled: true
+  metadataUpdate:
+    default:
+      # Only through Komga's API: Komf has no access to the files
+      updateModes: [API]
+      seriesCovers: true
+metadataProviders:
+  # A folder named e.g. "Asterix [cv-12345]" uses that ComicVine volume
+  # instead of searching by name
+  comicVineIdFormat: "[cv-{id}]"
+  defaultProviders:
+    mangaUpdates:
+      priority: 10
+      enabled: true
+    # Komf does not start with this enabled but no COMICVINE_API_KEY
+    comicVine:
+      priority: 20
+      enabled: false

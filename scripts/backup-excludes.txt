@@ -51,6 +51,8 @@
 # Sabnzbd admin scratch
 **/sabnzbd/config/admin/*.tmp
 
-# Not in use, and not part of this repository
-**/komga
-**/komf
+# Komga search index, rebuilt at startup when missing
+**/komga/config/lucene
+
+# Manga database Komf downloaded in earlier versions, several hundred MB
+**/komf/config/mangabaka

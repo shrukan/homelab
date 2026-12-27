@@ -15,7 +15,8 @@ consisting of various containers.
 
 Following services are available
 
-* Audiobookshelf: (Audio-)book and comic management.
+* Audiobookshelf: (Audio-)book management.
+* Komga: Comic and manga library, with Komf fetching the metadata.
 * Sabnzbd: NZB downloader.
 * Arr-Stack: Multiple Arr apps for tv-show and movie management.
 * Plex: Tool for watching movies and TV shows.
@@ -63,6 +64,25 @@ Task, but since a lot of the files are using environment variables it is necessa
 Without Task, export the variables first (`set -a; source .env.local; set +a`),
 then run `./init.sh` once and `docker compose up -d` in the service's
 directory under `services/`.
+
+## Comics
+
+Komga reads `Library/Comics` and `Library/Mangas` under `MEDIA_ROOT`, seen in
+the container as `/comics` and `/mangas`. Every folder that contains files is
+one series, so all volumes of a series belong directly into the same folder:
+`Comics/Asterix/Asterix der Gallier.cbz`, not in a folder per volume.
+
+1. **Start it:** `task komga:init`, then `task komga:start`. Create the admin
+   account at `http://HOMELAB_HOST:25600` (`KOMGA_PORT`) and add a library for
+   `/comics` and one for `/mangas`.
+2. **Metadata:** set `KOMGA_USER`, `KOMGA_PASSWORD` and `COMICVINE_API_KEY` in
+   `.env.local`, enable `comicVine` in
+   `APPDATA_ROOT/komf/config/application.yml`, and run `task komga:start` and
+   `task komga:restart`. Komf then handles every series that is added.
+3. **Wrong match:** append the ComicVine volume to the folder name, e.g.
+   `Asterix [cv-12345]`, with the number from the volume's address
+   (`4050-12345`). This needs `comicVineIdFormat`, which `init.sh` sets in a
+   new `application.yml`.
 
 ## Backups
 
@@ -137,6 +157,7 @@ restart tasks skip that check: it keeps running to report the missing share.
    | SABnzbd | `http://172.17.0.1:8080` (see below) |
    | Plex | `http://host.docker.internal:32400/identity` |
    | Audiobookshelf | `http://host.docker.internal:13378/healthcheck` |
+   | Komga | `http://host.docker.internal:25600/actuator/health` |
 
    SABnzbd refuses unknown host names ("Hostname verification failed") but
    accepts IP addresses, so it gets the IP `host.docker.internal` stands for

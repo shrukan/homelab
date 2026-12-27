@@ -8,6 +8,7 @@ updates:
     directories:
       - "/services/arr-stack"
       - "/services/audiobookshelf"
+      - "/services/komga"
       - "/services/plex"
       - "/services/sabnzbd"
       - "/services/uptime-kuma"

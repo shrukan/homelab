@@ -1,0 +1,49 @@
+# Komga: library and reader for comics and manga. Komf watches it for new
+# series and fills in their metadata from ComicVine and the manga databases.
+services:
+  komga:
+    image: ghcr.io/gotson/komga:1.30.3
+    container_name: komga
+    user: "${PUID:?set PUID, see .env.example}:${PGID:?set PGID, see .env.example}"
+    ports:
+      - "${KOMGA_PORT:-25600}:25600"
+    volumes:
+      - "${APPDATA_ROOT:?set APPDATA_ROOT, see .env.example}/komga/config:/config"
+      # Read-only: metadata is kept in Komga's database, not in the files.
+      - "${MEDIA_ROOT:?set MEDIA_ROOT, see .env.example}/Library/Comics:/comics:ro"
+      - "${MEDIA_ROOT:?set MEDIA_ROOT, see .env.example}/Library/Mangas:/mangas:ro"
+    environment:
+      TZ: ${TZ:-Etc/UTC}
+    # Tile on the Homepage dashboard (services/homepage)
+    labels:
+      - "homepage.group=Media"
+      - "homepage.name=Komga"
+      - "homepage.weight=40"
+      - "homepage.icon=komga.png"
+      - "homepage.href=http://${HOMELAB_HOST:-localhost}:${KOMGA_PORT:-25600}"
+      - "homepage.description=Comics and manga"
+      - "homepage.widget.type=komga"
+      - "homepage.widget.version=2"
+      - "homepage.widget.url=http://${HOMELAB_HOST:-localhost}:${KOMGA_PORT:-25600}"
+      - "homepage.widget.key={{HOMEPAGE_VAR_KOMGA_KEY}}"
+      - "homepage.widget.fields=[\"series\", \"books\"]"
+    restart: unless-stopped
+
+  # Its API has no login, so it publishes no port. Settings are in
+  # application.yml in its config directory, created by init.sh.
+  komf:
+    image: sndxr/komf:2.1.0
+    container_name: komf
+    user: "${PUID:?set PUID, see .env.example}:${PGID:?set PGID, see .env.example}"
+    volumes:
+      - "${APPDATA_ROOT:?set APPDATA_ROOT, see .env.example}/komf/config:/config"
+    environment:
+      TZ: ${TZ:-Etc/UTC}
+      KOMF_KOMGA_BASE_URI: "http://komga:25600"
+      # Left empty, the values in application.yml apply
+      KOMF_KOMGA_USER: ${KOMGA_USER:-}
+      KOMF_KOMGA_PASSWORD: ${KOMGA_PASSWORD:-}
+      KOMF_METADATA_PROVIDERS_COMIC_VINE_API_KEY: ${COMICVINE_API_KEY:-}
+    depends_on:
+      - komga
+    restart: unless-stopped
