@@ -28,6 +28,7 @@ Following services are available
 * Profilarr: Quality profiles and custom formats, synced to Sonarr and Radarr.
 * Beszel: CPU, memory, disk and network of the host and every container, with
   history and alerts.
+* ReadMeABook: Audiobook requests, downloaded with SABnzbd into Audiobookshelf.
 
 ## Getting Started
 

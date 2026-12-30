@@ -15,6 +15,7 @@ updates:
       - "/services/homepage"
       - "/services/profilarr"
       - "/services/beszel"
+      - "/services/readmeabook"
     schedule:
       interval: "weekly"
     # Images used by several services: one pull request for all of their

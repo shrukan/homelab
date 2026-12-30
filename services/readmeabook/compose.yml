@@ -1,0 +1,63 @@
+services:
+  readmeabook:
+    image: ghcr.io/kikootwo/readmeabook:1.4.0
+    container_name: readmeabook
+    # no user: the entrypoint sets up the bundled Redis as root, then the app
+    # drops to PUID:PGID
+    environment:
+      PUID: ${PUID:?set PUID, see .env.example}
+      PGID: ${PGID:?set PGID, see .env.example}
+      TZ: ${TZ:-Etc/UTC}
+      PUBLIC_URL: "http://${HOMELAB_HOST:-localhost}:${READMEABOOK_PORT:-3030}"
+      # Its own database container instead of the bundled one, whose files only
+      # the image's postgres user can read, which the nightly backup cannot
+      DATABASE_URL: "postgresql://readmeabook:${READMEABOOK_DB_PASSWORD:?set READMEABOOK_DB_PASSWORD, see .env.example}@db:5432/readmeabook"
+    volumes:
+      # .secrets in here encrypts the saved API keys: losing it loses them
+      - "${APPDATA_ROOT:?set APPDATA_ROOT, see .env.example}/readmeabook/config:/app/config"
+      - "${APPDATA_ROOT:?set APPDATA_ROOT, see .env.example}/readmeabook/redis:/var/lib/redis"
+      # The same path as in SABnzbd, so finished downloads are found without a
+      # remote path mapping. Its library folder is /Media/Library, with the
+      # templates Audiobooks/{author}/{series}/{title} and Books/... for ebooks,
+      # matching how the Audiobookshelf libraries are laid out.
+      - "${MEDIA_ROOT:?set MEDIA_ROOT, see .env.example}:/Media"
+    ports:
+      - "${READMEABOOK_PORT:-3030}:3030"
+    depends_on:
+      db:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "-o", "/dev/null", "http://localhost:3030/api/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 60s
+    # Tile on the Homepage dashboard (services/homepage)
+    labels:
+      - "homepage.group=Media"
+      - "homepage.name=ReadMeABook"
+      - "homepage.weight=35"
+      - "homepage.icon=sh-readmeabook.png"
+      - "homepage.href=http://${HOMELAB_HOST:-localhost}:${READMEABOOK_PORT:-3030}"
+      - "homepage.description=Request audiobooks"
+    restart: unless-stopped
+
+  db:
+    image: postgres:16.16-alpine
+    container_name: readmeabook-db
+    # As the host user, so the backup can read the data
+    user: "${PUID:?set PUID, see .env.example}:${PGID:?set PGID, see .env.example}"
+    environment:
+      POSTGRES_USER: readmeabook
+      POSTGRES_PASSWORD: ${READMEABOOK_DB_PASSWORD:?set READMEABOOK_DB_PASSWORD, see .env.example}
+      POSTGRES_DB: readmeabook
+      TZ: ${TZ:-Etc/UTC}
+    volumes:
+      - "${APPDATA_ROOT:?set APPDATA_ROOT, see .env.example}/readmeabook/postgres:/var/lib/postgresql/data"
+    # No published port: only ReadMeABook talks to it
+    healthcheck:
+      test: ["CMD", "pg_isready", "-U", "readmeabook", "-d", "readmeabook"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    restart: unless-stopped
